@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Finder — Discover AI Tools Instantly</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080a;--surface:#0f1114;--surface2:#181b20;--surface3:#1f2229;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --text:#f0f0f0;--muted:#7a7f8a;--dim:#4a4f5a;
+  --accent:#6c63ff;--accent2:#a78bfa;--accent3:#38bdf8;
+  --green:#34d399;--amber:#fbbf24;--red:#f87171;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(108,99,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,0.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0;}
+.blob{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0;}
+.b1{width:700px;height:700px;background:rgba(108,99,255,0.07);top:-250px;left:-150px;}
+.b2{width:500px;height:500px;background:rgba(56,189,248,0.05);bottom:-150px;right:-100px;}
+.b3{width:400px;height:400px;background:rgba(167,139,250,0.04);top:50%;left:50%;transform:translate(-50%,-50%);}
+#root{position:relative;z-index:1;}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);background:rgba(7,8,10,0.88);backdrop-filter:blur(24px);position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#6c63ff,#a78bfa);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:13px;color:#fff;letter-spacing:-0.5px;}
+.logo-name{font-family:var(--fh);font-size:18px;font-weight:700;color:var(--text);}
+.logo-name em{font-style:normal;color:#a78bfa;}
+nav{display:flex;gap:4px;}
+.nbtn{padding:7px 15px;border-radius:8px;border:1px solid transparent;background:transparent;font-family:var(--fb);font-size:13px;color:var(--muted);cursor:pointer;transition:all .18s;position:relative;}
+.nbtn:hover{color:var(--text);background:var(--surface2);}
+.nbtn.on{color:var(--text);background:var(--surface2);border-color:var(--border2);}
+.badge{display:none;position:absolute;top:3px;right:3px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;border-radius:6px;padding:1px 5px;line-height:1.5;}
+.badge.vis{display:inline-block;}
+
+/* API SETUP CARD */
+#setup-card{margin:1.5rem 2rem;background:var(--surface);border:1px solid rgba(108,99,255,0.35);border-radius:16px;padding:1.4rem 1.6rem;}
+#setup-card.hidden{display:none;}
+.setup-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.setup-icon{width:32px;height:32px;border-radius:8px;background:rgba(108,99,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.setup-title{font-family:var(--fh);font-weight:600;font-size:15px;color:var(--text);}
+.setup-sub{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;}
+.setup-sub a{color:var(--accent2);text-decoration:none;}
+.setup-sub a:hover{text-decoration:underline;}
+.setup-row{display:flex;gap:8px;flex-wrap:wrap;}
+.key-input{flex:1;min-width:220px;padding:9px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;color:var(--text);font-size:13px;font-family:var(--fb);outline:none;transition:border-color .2s;}
+.key-input:focus{border-color:var(--accent);}
+.key-input::placeholder{color:var(--dim);}
+.save-btn{padding:9px 20px;background:linear-gradient(135deg,#6c63ff,#a78bfa);border:none;border-radius:9px;color:#fff;font-family:var(--fh);font-size:13px;font-weight:600;cursor:pointer;transition:opacity .18s,transform .15s;white-space:nowrap;}
+.save-btn:hover{opacity:.88;transform:translateY(-1px);}
+.key-saved{display:none;align-items:center;gap:8px;padding:8px 14px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);border-radius:9px;font-size:13px;color:var(--green);}
+.key-saved.vis{display:flex;}
+.change-key{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;margin-left:auto;text-decoration:underline;}
+.change-key:hover{color:var(--text);}
+
+/* HERO */
+.hero{padding:4rem 2rem 2rem;text-align:center;max-width:760px;margin:0 auto;}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.28);border-radius:20px;font-size:12px;color:#a78bfa;font-weight:500;letter-spacing:.04em;margin-bottom:1.5rem;}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:#a78bfa;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-family:var(--fh);font-size:clamp(1.9rem,4.5vw,3.3rem);font-weight:800;line-height:1.1;letter-spacing:-1.5px;margin-bottom:1rem;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#6c63ff,#a78bfa,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:15px;color:var(--muted);max-width:480px;margin:0 auto 2.5rem;font-weight:300;}
+
+/* SEARCH */
+.search-wrap{max-width:660px;margin:0 auto;padding:0 2rem;}
+.sfield{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:5px 5px 5px 18px;gap:8px;transition:border-color .2s,box-shadow .2s;}
+.sfield:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(108,99,255,0.1);}
+.sfield input{flex:1;background:transparent;border:none;outline:none;font-family:var(--fb);font-size:15px;color:var(--text);padding:8px 0;}
+.sfield input::placeholder{color:var(--muted);}
+.go{padding:10px 22px;background:linear-gradient(135deg,#6c63ff,#a78bfa);border:none;border-radius:10px;font-family:var(--fh);font-weight:600;font-size:14px;color:#fff;cursor:pointer;white-space:nowrap;transition:opacity .18s,transform .15s;}
+.go:hover{opacity:.88;transform:translateY(-1px);}
+.go:active{transform:translateY(0);}
+.go:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* CHIPS */
+.chip-sec{max-width:760px;margin:1.4rem auto 0;padding:0 2rem;}
+.chip-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;color:var(--muted);cursor:pointer;transition:all .17s;font-family:var(--fb);}
+.chip:hover{border-color:var(--border2);color:var(--text);background:var(--surface2);}
+.chip.on{border-color:var(--accent);background:rgba(108,99,255,0.1);color:#a78bfa;}
+
+/* HISTORY */
+.hist{max-width:760px;margin:.9rem auto 0;padding:0 2rem;display:none;align-items:center;gap:8px;flex-wrap:wrap;}
+.hist.show{display:flex;}
+.hlabel{font-size:11px;color:var(--muted);white-space:nowrap;}
+.htag{padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:12px;color:var(--muted);cursor:pointer;font-family:var(--fb);transition:all .15s;}
+.htag:hover{color:var(--text);border-color:var(--border2);}
+.hclear{font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;margin-left:auto;}
+.hclear:hover{color:var(--text);}
+
+/* MAIN */
+.main{max-width:1100px;margin:0 auto;padding:2rem 2rem 4rem;}
+.rlabel{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:1.1rem;}
+.rlabel strong{color:var(--text);font-weight:500;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:13px;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1.3rem;position:relative;transition:border-color .2s,transform .2s,box-shadow .2s;animation:up .38s ease both;overflow:hidden;}
+.card::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(circle at 65% 0%,rgba(108,99,255,0.07) 0%,transparent 65%);pointer-events:none;}
+.card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 14px 44px rgba(0,0,0,.32);}
+.card:hover::after{opacity:1;}
+@keyframes up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.ch{display:flex;align-items:flex-start;gap:11px;margin-bottom:9px;}
+.cicon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;border:1px solid rgba(255,255,255,0.06);}
+.ci{flex:1;min-width:0;}
+.cname{font-family:var(--fh);font-size:14.5px;font-weight:600;color:var(--text);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ctag{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bm{background:none;border:none;cursor:pointer;color:var(--dim);font-size:20px;line-height:1;padding:3px 5px;border-radius:7px;transition:all .15s;flex-shrink:0;}
+.bm:hover{color:#a78bfa;background:rgba(167,139,250,0.1);}
+.bm.on{color:#a78bfa;}
+.cdesc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:13px;}
+.cf{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tags{display:flex;gap:5px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;}
+.tcat{background:rgba(108,99,255,0.12);color:#a78bfa;border:1px solid rgba(108,99,255,0.2);}
+.tfree{background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);}
+.tfreemium{background:rgba(56,189,248,0.1);color:#38bdf8;border:1px solid rgba(56,189,248,0.2);}
+.tpaid{background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2);}
+.vlink{display:inline-flex;align-items:center;gap:4px;padding:6px 13px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);font-size:12px;font-weight:500;color:var(--text);text-decoration:none;transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.vlink:hover{border-color:var(--accent);color:#a78bfa;background:rgba(108,99,255,0.08);}
+
+/* SKELETON */
+.skels{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:13px;}
+.skel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1.3rem;animation:sk 1.6s ease infinite;}
+@keyframes sk{0%,100%{opacity:1}50%{opacity:.4}}
+.sr{display:flex;gap:11px;margin-bottom:11px;align-items:center;}
+.sc{width:42px;height:42px;border-radius:11px;background:var(--surface3);flex-shrink:0;}
+.sl{flex:1;}
+.sb{height:11px;background:var(--surface3);border-radius:4px;margin-bottom:7px;}
+
+/* EMPTY */
+.empty{text-align:center;padding:4rem 1rem;}
+.ei{font-size:48px;margin-bottom:14px;opacity:.35;}
+.et{font-family:var(--fh);font-size:18px;font-weight:600;color:var(--text);margin-bottom:7px;}
+.es{font-size:13px;color:var(--muted);max-width:280px;margin:0 auto;}
+
+/* FAVS */
+#pfavs{display:none;}
+.fhdr{margin-bottom:1.4rem;}
+.fhdr h2{font-family:var(--fh);font-size:21px;font-weight:700;letter-spacing:-.5px;margin-bottom:3px;}
+.fhdr p{font-size:13px;color:var(--muted);}
+.fglabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:1.4rem 0 .7rem;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--text);z-index:999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+footer{border-top:1px solid var(--border);padding:1.3rem 2rem;text-align:center;color:var(--muted);font-size:12px;}
+footer b{color:#a78bfa;font-weight:500;}
+
+@media(max-width:600px){
+  header{padding:.9rem 1rem;}
+  .hero{padding:2.5rem 1rem 1.5rem;}
+  .hero h1{font-size:1.85rem;}
+  .search-wrap,.chip-sec,.hist{padding:0 1rem;}
+  .main{padding:1.5rem 1rem 3rem;}
+  #setup-card{margin:1rem 1rem 0;}
+}
+</style>
+</head>
+<body>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+
+<div id="root">
+
+<!-- HEADER -->
+<header>
+  <div class="logo" onclick="switchTab('search')">
+    <div class="logo-icon">AI</div>
+    <span class="logo-name">AI<em>Finder</em></span>
+  </div>
+  <nav>
+    <button class="nbtn on" id="tsearch" onclick="switchTab('search')">Discover</button>
+    <button class="nbtn" id="tfavs" onclick="switchTab('favs')">Saved <span class="badge" id="fbadge">0</span></button>
+  </nav>
+</header>
+
+<!-- GROQ SETUP -->
+<div id="setup-card">
+  <div class="setup-top">
+    <div class="setup-icon">🔑</div>
+    <div class="setup-title">Connect Groq API (Free)</div>
+  </div>
+  <div class="setup-sub">
+    Get your <b>free</b> API key from <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a> — no credit card needed. Groq gives you 1,500 free requests/day with ultra-fast inference. Your key is stored only in your browser.
+  </div>
+  <div class="setup-row" id="key-form">
+    <input class="key-input" id="key-inp" type="password" placeholder="gsk_..." autocomplete="off"/>
+    <button class="save-btn" onclick="saveKey()">Save &amp; Connect</button>
+  </div>
+  <div class="key-saved" id="key-saved">
+    <span>✓ Groq connected — ready to search!</span>
+    <button class="change-key" onclick="changeKey()">Change key</button>
+  </div>
+</div>
+
+<!-- SEARCH PANEL -->
+<div id="psearch">
+  <div class="hero">
+    <div class="pill">Powered by Groq AI (Free)</div>
+    <h1>Find the <em>perfect AI tool</em><br>for anything</h1>
+    <p>Type any task, workflow, or problem — get instant curated AI tool recommendations with direct links.</p>
+  </div>
+
+  <div class="search-wrap">
+    <div class="sfield">
+      <input type="text" id="sinput" placeholder="e.g. video editing, logo design, write emails, debug code..." autocomplete="off"/>
+      <button class="go" id="gobtn" onclick="doSearch()">Find AI Tools →</button>
+    </div>
+  </div>
+
+  <div class="chip-sec">
+    <div class="chip-label">Quick search</div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="hist" id="hist">
+    <span class="hlabel">Recent:</span>
+    <div id="hchips"></div>
+    <button class="hclear" onclick="clearHist()">clear all</button>
+  </div>
+
+  <div class="main" id="results-main">
+    <div id="results"></div>
+  </div>
+</div>
+
+<!-- FAVS PANEL -->
+<div id="pfavs">
+  <div class="main">
+    <div class="fhdr">
+      <h2>Saved Tools</h2>
+      <p>Your bookmarked AI tools, ready to revisit anytime.</p>
+    </div>
+    <div id="favs"></div>
+  </div>
+</div>
+
+<footer>Built with <b>Groq AI</b> (free tier) — AI Finder discovers the best tools for any workflow</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = [
+  '🎬 Video editing','🎨 Image generation','✍️ Copywriting','💻 Code generation',
+  '🎵 Music & audio','📊 Presentations','📈 SEO & marketing','🔍 Data analysis',
+  '🤖 AI chatbots','🧊 3D modeling','📧 Email writing','🗣️ Voice cloning',
+  '📷 Photo editing','🎮 Game development','📝 Summarize text','🌐 Website building',
+  '🛒 E-commerce','📹 YouTube tools','🧠 Mind mapping','🔐 Cybersecurity'
+];
+
+let bms = {}, hist = [], lastRes = [], apiKey = '';
+
+// localStorage helpers
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+function load(){
+  apiKey = lsGet('aif_groq') || '';
+  try{ bms = JSON.parse(lsGet('aif_bms')||'{}'); }catch(e){ bms={}; }
+  try{ hist = JSON.parse(lsGet('aif_hist')||'[]'); }catch(e){ hist=[]; }
+  if(apiKey){ showConnected(); }
+}
+
+function saveKey(){
+  const v = document.getElementById('key-inp').value.trim();
+  if(!v){ showToast('⚠ Please paste your Groq API key'); return; }
+  if(!v.startsWith('gsk_')){ showToast('⚠ Groq keys start with gsk_'); return; }
+  apiKey = v;
+  lsSet('aif_groq', v);
+  showConnected();
+  showToast('✓ Groq API connected!');
+}
+
+function showConnected(){
+  document.getElementById('key-form').style.display = 'none';
+  document.getElementById('key-saved').className = 'key-saved vis';
+}
+
+function changeKey(){
+  document.getElementById('key-form').style.display = 'flex';
+  document.getElementById('key-saved').className = 'key-saved';
+  document.getElementById('key-inp').value = apiKey;
+  document.getElementById('key-inp').focus();
+}
+
+function updateBadge(){
+  const n = Object.keys(bms).length;
+  const b = document.getElementById('fbadge');
+  b.textContent = n;
+  b.className = 'badge' + (n>0?' vis':'');
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2400);
+}
+
+function switchTab(tab){
+  document.getElementById('psearch').style.display = tab==='search'?'block':'none';
+  document.getElementById('pfavs').style.display = tab==='favs'?'block':'none';
+  document.getElementById('tsearch').className = 'nbtn'+(tab==='search'?' on':'');
+  document.getElementById('tfavs').className = 'nbtn'+(tab==='favs'?' on':'');
+  if(tab==='favs') renderFavs();
+}
+
+function buildChips(){
+  document.getElementById('chips').innerHTML = CATS.map((c,i)=>
+    `<button class="chip" data-i="${i}" onclick="quickSearch(this,'${c.replace(/'/g,"&#39;")}')">${c}</button>`
+  ).join('');
+}
+
+function quickSearch(btn, label){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  const clean = label.replace(/^\S+\s/,'');
+  document.getElementById('sinput').value = clean;
+  doSearch();
+}
+
+function renderHist(){
+  const bar = document.getElementById('hist');
+  const el = document.getElementById('hchips');
+  if(!hist.length){ bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  el.innerHTML = hist.slice(0,8).map(h=>
+    `<button class="htag" onclick="document.getElementById('sinput').value='${h.replace(/'/g,"\\'")}';doSearch()">${h}</button>`
+  ).join('');
+}
+
+function clearHist(){
+  hist=[];
+  lsSet('aif_hist','[]');
+  renderHist();
+}
+
+function ptag(p){
+  if(!p) return '';
+  const l=p.toLowerCase();
+  if(l==='free') return '<span class="tag tfree">Free</span>';
+  if(l==='freemium') return '<span class="tag tfreemium">Freemium</span>';
+  return '<span class="tag tpaid">Paid</span>';
+}
+
+function makeCard(t, delay){
+  const sid = 'bm_'+(t.id||'').replace(/\W/g,'_');
+  const saved = !!bms[t.id];
+  return `<div class="card" style="animation-delay:${delay}ms">
+    <div class="ch">
+      <div class="cicon" style="background:${t.bg||'#1f2229'}">${t.emoji||'🤖'}</div>
+      <div class="ci">
+        <div class="cname">${t.name}</div>
+        <div class="ctag">${t.tagline||''}</div>
+      </div>
+      <button class="bm ${saved?'on':''}" id="${sid}" onclick="toggleBM('${t.id}')" title="Save">${saved?'★':'☆'}</button>
+    </div>
+    <div class="cdesc">${t.description}</div>
+    <div class="cf">
+      <div class="tags">
+        <span class="tag tcat">${t.category||'AI'}</span>
+        ${ptag(t.pricing)}
+      </div>
+      <a class="vlink" href="${t.url}" target="_blank" rel="noopener">Visit →</a>
+    </div>
+  </div>`;
+}
+
+function toggleBM(id){
+  const tool = lastRes.find(t=>t.id===id) || bms[id];
+  if(!tool) return;
+  if(bms[id]){ delete bms[id]; showToast('Removed from saved'); }
+  else { bms[id]=tool; showToast('★ Saved!'); }
+  lsSet('aif_bms', JSON.stringify(bms));
+  updateBadge();
+  const sid = 'bm_'+(id||'').replace(/\W/g,'_');
+  const btn = document.getElementById(sid);
+  if(btn){ btn.className='bm'+(bms[id]?' on':''); btn.textContent=bms[id]?'★':'☆'; }
+  if(document.getElementById('pfavs').style.display==='block') renderFavs();
+}
+
+function renderFavs(){
+  const el = document.getElementById('favs');
+  const keys = Object.keys(bms);
+  if(!keys.length){
+    el.innerHTML='<div class="empty"><div class="ei">☆</div><div class="et">Nothing saved yet</div><div class="es">Browse tools and tap ☆ to save them here</div></div>';
+    return;
+  }
+  const grouped={};
+  keys.forEach(k=>{ const t=bms[k]; const c=t.category||'Other'; if(!grouped[c]) grouped[c]=[]; grouped[c].push(t); });
+  el.innerHTML=Object.entries(grouped).map(([cat,tools])=>
+    `<div class="fglabel">${cat}</div><div class="grid">${tools.map((t,i)=>makeCard(t,i*50)).join('')}</div>`
+  ).join('');
+}
+
+function showSkels(){
+  const sk=Array(8).fill(0).map(()=>`<div class="skel">
+    <div class="sr"><div class="sc"></div><div class="sl"><div class="sb" style="width:55%"></div><div class="sb" style="width:38%;height:9px"></div></div></div>
+    <div class="sb"></div><div class="sb" style="width:82%"></div><div class="sb" style="width:60%"></div>
+  </div>`).join('');
+  document.getElementById('results').innerHTML=`<div class="skels">${sk}</div>`;
+}
+
+async function doSearch(){
+  const q = document.getElementById('sinput').value.trim();
+  if(!q){ showToast('⚠ Enter something to search'); return; }
+  if(!apiKey){
+    document.getElementById('setup-card').scrollIntoView({behavior:'smooth'});
+    showToast('⚠ Connect your Groq API key first');
+    return;
+  }
+
+  const btn=document.getElementById('gobtn');
+  btn.disabled=true; btn.textContent='Searching...';
+  showSkels();
+
+  if(!hist.includes(q)){
+    hist.unshift(q);
+    if(hist.length>12) hist.pop();
+    lsSet('aif_hist',JSON.stringify(hist));
+    renderHist();
+  }
+
+  const prompt = `You are an expert AI tool curator. The user is looking for AI tools for: "${q}"
+
+Return a JSON array of exactly 9 best AI tools for this use case. Each object must have:
+- id: unique snake_case string
+- name: official tool name
+- tagline: 6-8 word catchy description
+- description: 2 sentences max 40 words total, what it does and why it's great for this task
+- category: short category label (Video Editing / Image Generation / Writing / Coding / Audio / Presentation / Marketing / Design / Productivity / Research / etc.)
+- pricing: exactly one of: Free, Freemium, Paid
+- url: real working official website URL
+- emoji: one relevant emoji
+- bg: dark hex background for icon, pick from: #1a1a2e #0f2027 #1a2a1a #2a1a1a #1a2a2a #2a1a2a #1f1a2a #2a2a1a #12141a
+
+Respond with ONLY the raw JSON array. No markdown, no backticks, no explanation.`;
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer '+apiKey
+      },
+      body:JSON.stringify({
+        model:'llama-3.3-70b-versatile',
+        temperature:0.7,
+        max_tokens:2048,
+        messages:[
+          {role:'system',content:'You are an AI tool expert. Always respond with valid raw JSON only — no markdown, no explanation.'},
+          {role:'user',content:prompt}
+        ]
+      })
+    });
+
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      const msg = err.error?.message || 'HTTP '+res.status;
+      if(res.status===401){ showToast('⚠ Invalid API key'); changeKey(); }
+      else if(res.status===429){ showToast('⚠ Rate limit hit — wait a moment'); }
+      else { showToast('⚠ '+msg); }
+      document.getElementById('results').innerHTML=`<div class="empty"><div class="ei">⚠</div><div class="et">API Error</div><div class="es">${msg}</div></div>`;
+      btn.disabled=false; btn.textContent='Find AI Tools →';
+      return;
+    }
+
+    const data = await res.json();
+    let raw = data.choices?.[0]?.message?.content || '[]';
+    raw = raw.replace(/```json|```/g,'').trim();
+    // extract JSON array if wrapped in text
+    const match = raw.match(/\[[\s\S]*\]/);
+    if(match) raw = match[0];
+    const tools = JSON.parse(raw);
+    lastRes = tools;
+
+    const label=`<div class="rlabel">Showing <strong>${tools.length} AI tools</strong> for "<strong>${q}</strong>"</div>`;
+    const grid=`<div class="grid">${tools.map((t,i)=>makeCard(t,i*55)).join('')}</div>`;
+    document.getElementById('results').innerHTML=label+grid;
+
+  } catch(e){
+    console.error(e);
+    document.getElementById('results').innerHTML=`<div class="empty"><div class="ei">⚠</div><div class="et">Parse Error</div><div class="es">${e.message}</div></div>`;
+    showToast('⚠ '+e.message);
+  }
+
+  btn.disabled=false; btn.textContent='Find AI Tools →';
+}
+
+document.getElementById('sinput').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+document.getElementById('key-inp').addEventListener('keydown',e=>{ if(e.key==='Enter') saveKey(); });
+
+load();
+buildChips();
+renderHist();
+updateBadge();
+</script>
+</body>
+</html>
